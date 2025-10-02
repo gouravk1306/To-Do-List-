@@ -1,0 +1,90 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Pencil, Trash2, Check } from "lucide-react";
+
+export default function TodoApp() {
+  const [tasks, setTasks] = useState([]);
+  const [newTask, setNewTask] = useState("");
+  const [editingIndex, setEditingIndex] = useState(null);
+  const [editingText, setEditingText] = useState("");
+
+  const addTask = () => {
+    if (!newTask.trim()) return;
+    setTasks([...tasks, newTask]);
+    setNewTask("");
+  };
+
+  const deleteTask = (index) => {
+    setTasks(tasks.filter((_, i) => i !== index));
+  };
+
+  const startEditing = (index) => {
+    setEditingIndex(index);
+    setEditingText(tasks[index]);
+  };
+
+  const saveEdit = (index) => {
+    const updatedTasks = [...tasks];
+    updatedTasks[index] = editingText;
+    setTasks(updatedTasks);
+    setEditingIndex(null);
+    setEditingText("");
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-100 p-6">
+      <Card className="w-full max-w-md shadow-xl rounded-2xl">
+        <CardContent className="p-6">
+          <h1 className="text-2xl font-bold mb-4 text-center">📝 To-Do List</h1>
+
+          {/* Input for new task */}
+          <div className="flex gap-2 mb-4">
+            <Input
+              placeholder="Enter a new task..."
+              value={newTask}
+              onChange={(e) => setNewTask(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && addTask()}
+            />
+            <Button onClick={addTask}>Add</Button>
+          </div>
+
+          {/* Task list */}
+          <ul className="space-y-2">
+            {tasks.map((task, index) => (
+              <li
+                key={index}
+                className="flex items-center justify-between bg-white shadow p-2 rounded-xl"
+              >
+                {editingIndex === index ? (
+                  <div className="flex w-full gap-2">
+                    <Input
+                      value={editingText}
+                      onChange={(e) => setEditingText(e.target.value)}
+                    />
+                    <Button size="icon" onClick={() => saveEdit(index)}>
+                      <Check className="w-4 h-4" />
+                    </Button>
+                  </div>
+                ) : (
+                  <>
+                    <span className="flex-1">{task}</span>
+                    <div className="flex gap-2">
+                      <Button size="icon" variant="outline" onClick={() => startEditing(index)}>
+                        <Pencil className="w-4 h-4" />
+                      </Button>
+                      <Button size="icon" variant="destructive" onClick={() => deleteTask(index)}>
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
